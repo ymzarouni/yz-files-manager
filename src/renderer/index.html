@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; frame-src file:">
+<title>YZ Files Manager</title>
+<link rel="icon" type="image/png" href="assets/yz-files-manager-logo.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header id="topbar">
+  <div class="brand"><img src="assets/yz-files-manager-logo.png" alt="YZ Files Manager"><div><div class="brand-name">YZ Files Manager</div><div class="brand-sub" data-i18n="tagline">Fast. Private. Yours.</div></div></div>
+  <div class="top-actions">
+    <input id="globalSearch" aria-label="Search" type="search" data-i18n-ph="searchRecursive" placeholder="Search this folder and subfolders…">
+    <button id="btnDual" aria-label="Toggle dual pane" class="tbtn" title="Ctrl+Shift+D" data-i18n="dualPane">Dual pane</button>
+    <button id="btnTheme" aria-label="Theme colors" class="tbtn" data-i18n="theme">Theme</button>
+    <button id="btnOptions" aria-label="Options" class="tbtn" data-i18n="options">Options</button>
+    <button id="btnTools" aria-label="Tools menu" class="tbtn" data-i18n="tools">Tools ▾</button>
+    <button id="btnLang" aria-label="Switch language" class="tbtn">العربية</button>
+  </div>
+</header>
+<div id="toolsMenu" class="menu hidden">
+  <button data-tool="speed" data-i18n="speedTest">Speed test (list this folder)</button>
+  <button data-tool="duplicates" data-i18n="duplicates">Find duplicates here</button>
+  <button data-tool="diskusage" data-i18n="diskUsage">Disk usage here</button>
+  <button data-tool="checksum" data-i18n="checksum">SHA-256 of selected</button>
+  <button data-tool="bulkrename" data-i18n="bulkRename">Bulk rename selected</button>
+  <button data-tool="zipcreate" data-i18n="zipCreate">Create ZIP from selected</button>
+  <button data-tool="verifyToggle" id="verifyToggle">☐ Verify copies with SHA-256</button>
+</div>
+<nav id="commandBar" aria-label="Command bar"></nav>
+<div id="layout">
+  <aside id="sidebar">
+    <div id="homeGallery"></div>
+    <div class="side-title" data-i18n="places">Places</div>
+    <div id="places"></div>
+    <div class="side-title" data-i18n="quickAccess">Quick access</div>
+    <div id="quickAccess"></div>
+    <div id="thisPcWrap"></div>
+    <div class="side-title" data-i18n="network">Network</div>
+    <div id="network"></div>
+    <div id="linuxWrap"></div>
+    <div id="recycleWrap"></div>
+    <div class="side-note" data-i18n="privacyNote">No telemetry. No shell replacement. Portable.</div>
+  </aside>
+  <div class="splitter v" id="splitSidebar" role="separator" aria-orientation="vertical" tabindex="0" title="Drag to resize · Double-click to reset"></div>
+  <main id="panes"></main>
+  <div class="splitter v hidden" id="splitSide" role="separator" aria-orientation="vertical" tabindex="0" title="Drag to resize · Double-click to reset"></div>
+  <aside id="sidePanes" class="hidden">
+    <section id="detailsPane" class="hidden"><div class="side-title" data-i18n="detailsPane">Details pane</div><div id="detailsBody"></div></section>
+    <section id="previewPane" class="hidden"><div class="side-title" data-i18n="previewPane">Preview pane</div><div id="previewBody"></div></section>
+  </aside>
+</div>
+<div class="splitter h hidden" id="splitQueue" role="separator" aria-orientation="horizontal" tabindex="0" title="Drag to resize · Double-click to reset"></div>
+<section id="queueDrawer" class="hidden">
+  <div class="queue-head"><strong data-i18n="queue">Copy queue</strong><span><button id="queueClear" class="tbtn" data-i18n="clearHistory">Clear history</button> <button id="queueClose" class="tbtn">✕</button></span></div>
+  <div id="queueJobs"></div>
+</section>
+<div id="modalBackdrop" class="hidden"><div id="modal"></div></div>
+<div id="ctxMenu" class="menu hidden"></div>
+<div id="ctxSubmenu" class="menu hidden"></div>
+<div id="toast" class="hidden"></div>
+<script src="../lib/logic.js"></script>
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+{
+  "author": "YZ",
+  "dependencies": {
+    "adm-zip": "^0.5.16",
+    "basic-ftp": "^5.0.5"
+  },
+  "description": "YZ Files Manager \u2014 fast, private Windows file manager by YZ. Explorer-style context menus with detected apps, This PC, custom themes, drag and drop, FTP, verified copy queue with duration. No telemetry.",
+  "devDependencies": {
+    "@electron/packager": "^18.3.6",
+    "electron": "^33.2.1"
+  },
+  "license": "MIT",
+  "main": "src/main.js",
+  "name": "yz-files-manager",
+  "scripts": {
+    "check": "node scripts/check-syntax.js",
+    "package:win": "node scripts/package-win.js",
+    "start": "electron .",
+    "test": "node --test test/core.test.js"
+  },
+  "version": "0.4.6",
+  "productName": "YZ Files Manager"
+}
