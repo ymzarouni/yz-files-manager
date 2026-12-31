@@ -1,0 +1,32 @@
+# Dependencies and build output — never commit these
+node_modules/
+dist/
+out/
+*.zip
+*.tar.xz
+SHA256SUMS*.txt
+
+# Secrets — never commit these
+.env
+.env.*
+*.pem
+*.key
+*.keystore
+*.pfx
+credentials*
+*secret*
+
+# Local settings / user data
+settings.json
+*.log
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Decoded from committed *.b64 (see README)
+assets/*.png
+assets/*.ico
+src/renderer/assets/*.png
