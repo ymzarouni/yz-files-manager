@@ -1,0 +1,127 @@
+name: Build YZ Files Manager (Windows)
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      publish_release:
+        description: "Publish a GitHub Release (v<version>) with zip + tar.xz + SHA256SUMS"
+        type: boolean
+        default: false
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      # Binary assets are committed base64-encoded (*.b64); decode in place.
+      - name: Decode binary assets
+        shell: pwsh
+        run: |
+          Get-ChildItem -Recurse -Filter *.b64 | ForEach-Object {
+            $out = $_.FullName -replace '\.b64$',''
+            [IO.File]::WriteAllBytes($out, [Convert]::FromBase64String((Get-Content $_.FullName -Raw)))
+            Write-Host "decoded $out"
+          }
+          if (-not (Test-Path assets/icon.ico)) { throw "assets/icon.ico missing after decode" }
+          if (-not (Test-Path src/renderer/assets/yz-files-manager-logo.png)) { throw "renderer logo missing after decode" }
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Syntax check
+        run: npm run check
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Package portable Windows build
+        run: npm run package:win
+
+      - name: Zip + tar.xz portable build and hash them
+        shell: pwsh
+        run: |
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $zip = "YZ-Files-Manager-v$version-win-x64.zip"
+          $tar = "YZ-Files-Manager-v$version-win-x64.tar.xz"
+          Compress-Archive -Path "dist/YZ-Files-Manager-win32-x64" -DestinationPath $zip
+          tar -a -cf $tar -C dist YZ-Files-Manager-win32-x64
+          $lines = foreach ($f in @($zip, $tar)) {
+            $hash = (Get-FileHash $f -Algorithm SHA256).Hash.ToLower()
+            "$hash  $f"
+          }
+          $lines | Out-File -Encoding ascii SHA256SUMS.txt
+          Get-Content SHA256SUMS.txt
+
+      # SignPath requires the artifact to exist as a GitHub workflow artifact
+      # before it can be submitted for signing. The zip is the signing unit:
+      # artifact configuration in SignPath must be a <zip-file> root that
+      # signs YZ-Files-Manager-win32-x64/YZ-Files-Manager.exe inside it,
+      # with product name "YZ Files Manager" and the release version enforced.
+      - name: Upload unsigned artifact
+        id: upload-unsigned-artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: YZ-Files-Manager-win-x64-unsigned
+          path: |
+            YZ-Files-Manager-v*-win-x64.zip
+            YZ-Files-Manager-v*-win-x64.tar.xz
+            SHA256SUMS.txt
+          if-no-files-found: error
+
+      # Signing stays skipped until the SignPath Foundation application is
+      # approved and these repository variables + secret are set:
+      #   secret:   SIGNPATH_API_TOKEN
+      #   variable: SIGNPATH_ORGANIZATION_ID
+      #   variable: SIGNPATH_PROJECT_SLUG
+      #   variable: SIGNPATH_SIGNING_POLICY_SLUG
+      # Every release still needs manual approval in SignPath.
+      - name: Submit signing request to SignPath
+        if: vars.SIGNPATH_ORGANIZATION_ID != ''
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          github-artifact-id: ${{ steps.upload-unsigned-artifact.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: signed
+
+      - name: Upload signed artifact
+        if: vars.SIGNPATH_ORGANIZATION_ID != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: YZ-Files-Manager-win-x64-signed
+          path: signed
+          if-no-files-found: error
+
+      # Manual release route (no release MCP tool): run this workflow from
+      # Actions with publish_release=true, or push a v* tag. Uses the
+      # built-in GITHUB_TOKEN only.
+      - name: Publish GitHub Release
+        if: (github.event_name == 'workflow_dispatch' && inputs.publish_release) || startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $tag = "v$version"
+          $notes = "docs/RELEASE-NOTES-v$version-DRAFT.md"
+          if (-not (Test-Path $notes)) { $notes = "docs/RELEASE-NOTES-v0.4.6-DRAFT.md" }
+          $body = (Get-Content $notes -Raw) + "`n`n## CI build SHA-256`n`n``````text`n" + (Get-Content SHA256SUMS.txt -Raw) + "```````n"
+          $body | Out-File -Encoding utf8 release-notes.md
+          gh release create $tag "YZ-Files-Manager-v$version-win-x64.zip" "YZ-Files-Manager-v$version-win-x64.tar.xz" SHA256SUMS.txt --title "YZ Files Manager $tag (unsigned beta)" --notes-file release-notes.md --prerelease
