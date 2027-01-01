@@ -1,6 +1,6 @@
 # YZ Files Manager
 
-![YZ Files Manager logo](assets/yz-files-manager-logo.png)
+<img src="assets/yz-files-manager-logo.png" alt="YZ Files Manager logo" width="180">
 
 **Fast. Private. Yours.** A modern file manager for Windows, in navy/teal, with full
 Arabic + English (RTL) interface.
@@ -15,6 +15,8 @@ Quick access. Settings from earlier versions (theme, Quick access, network
 locations) are migrated automatically on first run.
 
 ## Features
+
+![YZ Files Manager — dual pane, Power Tools command bar, sidebar and Preview pane](docs/images/yz-files-manager-screenshot.png)
 
 - **Power Tools, always visible** in the command bar (no menu hunting):
   **Copy queue** (active-job badge + mini progress bar; click to show/hide
